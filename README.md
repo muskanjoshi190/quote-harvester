@@ -1,8 +1,8 @@
 # Quote Harvester
 
 A polite Python web scraper with a dark, interactive dashboard. It collects quotes, authors and tags from
-[quotes.toscrape.com](https://quotes.toscrape.com), a site built for scraping practice, and saves them as clean JSON,
-text and CSV. Built with `requests`, `BeautifulSoup` and `Flask`.
+[quotes.toscrape.com](https://quotes.toscrape.com), a website built for scraping practice, and saves them as clean
+JSON, text and CSV. Built with `requests`, `BeautifulSoup` and `Flask`.
 
 ## Features
 
@@ -11,23 +11,34 @@ text and CSV. Built with `requests`, `BeautifulSoup` and `Flask`.
 - Search, author filter, tag filter and sorting across all collected quotes
 - Quote spotlight, copy-to-clipboard, top authors chart and tag cloud
 - Download results as JSON, TXT or CSV (also saved automatically to `output/`)
-- Command line mode that prints a summary: number of quotes, most quoted author, most common tag
+- Command line mode that prints a summary: number of quotes, most quoted author and most common tag
 
 ## Quick start
 
-You need Python 3.9 or newer.
+You need **Python 3.9 or newer** (on Windows, tick "Add Python to PATH" while installing).
 
-**Windows:** double-click `run.bat`
+**Windows:** open the project folder, click the address bar, type `cmd` and press Enter, then run:
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+If `pip` or `python` is not recognised, use `py -m pip install -r requirements.txt` and `py app.py` instead.
 
 **macOS / Linux:**
+
 ```bash
 ./run.sh
 ```
 
-The script creates a virtual environment, installs the requirements and opens the dashboard at
-`http://127.0.0.1:5055`. Press **Start scraping** and watch the quotes arrive.
+Then open the address shown in the terminal, normally `http://127.0.0.1:5055`, and press **Start scraping**.
 
-### Manual setup
+The launcher files `run.bat` (Windows) and `run.sh` (macOS / Linux) do the same thing in one step: they create a virtual
+environment, install the requirements and start the dashboard. If a launcher does not open on your system, use the
+manual commands above.
+
+### Manual setup with a virtual environment
 
 ```bash
 python -m venv .venv
@@ -44,7 +55,7 @@ python scraper.py --pages 3      # first 3 pages
 python scraper.py --delay 2      # wait 2 seconds between requests
 ```
 
-Example summary:
+Example summary printed at the end:
 
 ```
 ==============================================
@@ -52,7 +63,7 @@ Example summary:
 ==============================================
  Quotes collected : 100
  Pages scraped    : 10
- Unique authors   : 50
+ Unique authors   : <n>
  Most quoted      : <author> (<n> quotes)
  Most common tag  : <tag> (<n> quotes)
 ==============================================
@@ -67,8 +78,9 @@ quote-harvester/
   templates/        index.html
   static/           style.css, app.js
   tests/            offline unit tests
-  output/           quotes.json, quotes.txt, quotes.csv are written here
+  output/           quotes.json, quotes.txt and quotes.csv are written here
   run.bat / run.sh  one-step launchers
+  requirements.txt  Python dependencies
 ```
 
 ## Scraping rules
@@ -77,7 +89,7 @@ quote-harvester/
 |------|----------------|
 | Allowed source only | Requests to any host other than `quotes.toscrape.com` are refused |
 | robots.txt | Checked before the first request |
-| Polite speed | At least 1 second between requests (`time.sleep`), adjustable up to 3 seconds |
+| Polite speed | At least 1 second between requests (`time.sleep`), adjustable up to 3 seconds in the dashboard |
 | Timeout | 10 seconds per request |
 | Error handling | `raise_for_status()`, retries with backoff for timeouts and 5xx errors, clear messages in the UI |
 | Identification | Descriptive `User-Agent` header |
@@ -90,12 +102,14 @@ quote-harvester/
    text, author, author link and tag list, checking for missing elements before calling `get_text`.
 3. `scrape()` follows `li.next a` until it disappears, removes duplicates and reports progress through callbacks.
 4. `save_all()` writes `quotes.json` (`indent=2`, `ensure_ascii=False`), a readable `quotes.txt` and `quotes.csv`.
-5. `summarize()` computes the statistics shown in the dashboard and the terminal.
+5. `summarize()` computes the statistics shown in the dashboard and in the terminal.
 
 All CSS selectors live in one `SELECTORS` dictionary at the top of `scraper.py`, so they are easy to update if the
 website changes.
 
 ## Data format
+
+Each record in `quotes.json` looks like this:
 
 ```json
 {
@@ -115,6 +129,7 @@ python -m unittest discover tests
 
 ## Troubleshooting
 
-- **Port already in use:** the app automatically tries the next free port and prints the address.
-- **"Python was not found":** reinstall Python and tick "Add Python to PATH".
-- **Request failed / timeout:** check your internet connection and press Start scraping again.
+- **`python` or `pip` not recognised:** reinstall Python and tick "Add Python to PATH", or use `py` instead of `python`.
+- **Port already in use:** the app tries the next free port automatically and prints the address.
+- **Request failed or timed out:** check your internet connection and press **Start scraping** again.
+- **No data in the dashboard:** run a scrape once, results are saved to `output/` and loaded on the next start.
