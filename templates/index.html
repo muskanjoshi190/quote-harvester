@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quote Harvester</title>
+  <meta name="description" content="Collect, explore and export quotes with a polite Python web scraper.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b95b'/%3E%3Cpath d='M9 21c0-4 1.5-7 5-9l1 1.6c-2 1.2-2.800 2.600-2.900 4H14V21H9zm9 0c0-4 1.500-7 5-9l1 1.600c-2 1.200-2.800 2.600-2.900 4H23V21h-5z' fill='%230c1020'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Quote Harvester home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22"><path d="M9 21c0-4 1.5-7 5-9l1 1.6c-2 1.2-2.8 2.6-2.9 4H14V21H9zm9 0c0-4 1.5-7 5-9l1 1.6c-2 1.2-2.800 2.600-2.900 4H23V21h-5z" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-name">Quote Harvester</span>
+      </a>
+      <div class="top-right">
+        <span class="source" title="This site is built for scraping practice and allows it">
+          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M10 1.500 3 4.200v5.300c0 4.200 2.900 7.700 7 9 4.100-1.300 7-4.800 7-9V4.200l-7-2.700zm-1.200 12L5.700 10.400l1.200-1.200 1.900 1.900 4.300-4.300 1.200 1.200-5.500 5.500z" fill="currentColor"/></svg>
+          {{ source }}
+        </span>
+        <span class="pill" id="statusPill" data-state="idle"><i></i><b id="statusText">Ready</b></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stage" aria-label="Scraper">
+      <div class="panel harvest">
+        <h1>Collect quotes</h1>
+        <p class="lede">Fetches every page, reads the quote, author and tags, and saves clean JSON, text and CSV files.</p>
+
+        <div class="controls">
+          <label class="field">
+            <span>Pages to scrape</span>
+            <select id="pages">
+              <option value="1">1 page (10 quotes)</option>
+              <option value="3">3 pages</option>
+              <option value="5">5 pages</option>
+              <option value="all" selected>All pages</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Delay between requests: <b id="delayVal">1.0s</b></span>
+            <input type="range" id="delay" min="1" max="3" step="0.5" value="1">
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="startBtn">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 4l10 6-10 6V4z" fill="currentColor"/></svg>
+            <span>Start scraping</span>
+          </button>
+          <button class="btn ghost" id="stopBtn" disabled>
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <div class="progress" id="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+        <div class="progress-meta"><span id="progressText">Waiting to start</span><span id="progressCount">0 quotes</span></div>
+
+        <div class="terminal" id="terminal" role="log" aria-live="polite" aria-label="Scraper activity">
+          <div class="line dim">Activity will appear here.</div>
+        </div>
+      </div>
+
+      <figure class="panel spotlight" id="spotlight">
+        <div class="spot-body" id="spotBody"></div>
+        <figcaption class="spot-foot">
+          <span id="spotMeta"></span>
+          <button class="btn ghost small" id="shuffleBtn" disabled>
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M14 3l3 3-3 3V7h-2.500l-2 2.500-1.200-1.500L10.800 5H14V3zM3 6h3.500l6 8H14v-2l3 3-3 3v-2h-2.500l-6-8H3V6zm0 8h3l1.500-2 1.200 1.500L7.500 16H3v-2z" fill="currentColor"/></svg>
+            <span>Another quote</span>
+          </button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Results at a glance">
+      <div class="stat"><b id="sTotal">0</b><span>Quotes collected</span></div>
+      <div class="stat"><b id="sAuthors">0</b><span>Different authors</span></div>
+      <div class="stat"><b id="sTags">0</b><span>Different tags</span></div>
+      <div class="stat wide"><b id="sTop">None yet</b><span id="sTopLabel">Most quoted author</span></div>
+    </section>
+
+    <section class="insights" aria-label="Insights">
+      <div class="panel">
+        <h2>Most quoted authors</h2>
+        <div id="authorBars" class="bars"></div>
+      </div>
+      <div class="panel">
+        <h2>Popular tags</h2>
+        <div id="tagCloud" class="cloud"></div>
+      </div>
+    </section>
+
+    <section class="explorer" id="explorer" aria-label="Browse quotes">
+      <div class="explorer-head">
+        <h2>Browse quotes <small id="resultCount"></small></h2>
+        <div class="exports">
+          <a class="btn ghost small" href="/download/json" data-export>Download JSON</a>
+          <a class="btn ghost small" href="/download/txt" data-export>Download TXT</a>
+          <a class="btn ghost small" href="/download/csv" data-export>Download CSV</a>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8.500 3a5.500 5.500 0 014.400 8.800l3.600 3.600-1.100 1.100-3.600-3.600A5.500 5.500 0 118.500 3zm0 1.500a4 4 0 100 8 4 4 0 000-8z" fill="currentColor"/></svg>
+          <input id="search" type="search" placeholder="Search quotes or authors   (press / to focus)" autocomplete="off">
+        </label>
+        <select id="authorSel" aria-label="Filter by author"><option value="">All authors</option></select>
+        <select id="sortSel" aria-label="Sort quotes">
+          <option value="default">Original order</option>
+          <option value="author">Author A to Z</option>
+          <option value="short">Shortest first</option>
+          <option value="long">Longest first</option>
+        </select>
+      </div>
+      <div class="active-filters" id="activeFilters"></div>
+
+      <div class="grid" id="grid"></div>
+      <div class="more"><button class="btn ghost" id="moreBtn" hidden>Show more quotes</button></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Scraping rules this app follows</p>
+      <ul>
+        <li>Only scrapes {{ source }}</li>
+        <li>Checks robots.txt first</li>
+        <li>At least {{ '%.0f' % min_delay }} second between requests</li>
+        <li>{{ timeout }} second timeout, with retries</li>
+        <li>Identifies itself with a clear User-Agent</li>
+      </ul>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
