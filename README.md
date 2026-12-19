@@ -4,6 +4,14 @@ A polite Python web scraper with a dark, interactive dashboard. It collects quot
 [quotes.toscrape.com](https://quotes.toscrape.com), a website built for scraping practice, and saves them as clean
 JSON, text and CSV. Built with `requests`, `BeautifulSoup` and `Flask`.
 
+## Screenshots
+
+![Dashboard](screenshots/dashboard.png)
+
+![Browse quotes](screenshots/browse.png)
+
+![Terminal summary](screenshots/terminal-summary.png)
+
 ## Features
 
 - Scrapes every page by following the "Next" link until it disappears
@@ -20,11 +28,11 @@ You need **Python 3.9 or newer** (on Windows, tick "Add Python to PATH" while in
 **Windows:** open the project folder, click the address bar, type `cmd` and press Enter, then run:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-If `pip` or `python` is not recognised, use `py -m pip install -r requirements.txt` and `py app.py` instead.
+If `python` is not recognised, use `py -m pip install -r requirements.txt` and `py app.py` instead.
 
 **macOS / Linux:**
 
@@ -38,12 +46,15 @@ The launcher files `run.bat` (Windows) and `run.sh` (macOS / Linux) do the same 
 environment, install the requirements and start the dashboard. If a launcher does not open on your system, use the
 manual commands above.
 
+> **Using VS Code?** Run the commands in the VS Code terminal instead of the Run button, so the packages are installed
+> in the same Python that runs the app.
+
 ### Manual setup with a virtual environment
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python app.py
 ```
 
@@ -79,6 +90,7 @@ quote-harvester/
   static/           style.css, app.js
   tests/            offline unit tests
   output/           quotes.json, quotes.txt and quotes.csv are written here
+  screenshots/      images used in this README
   run.bat / run.sh  one-step launchers
   requirements.txt  Python dependencies
 ```
@@ -129,7 +141,8 @@ python -m unittest discover tests
 
 ## Troubleshooting
 
-- **`python` or `pip` not recognised:** reinstall Python and tick "Add Python to PATH", or use `py` instead of `python`.
+- **`No module named 'requests'`:** run `python -m pip install -r requirements.txt` in the same terminal you use to start the app.
+- **`python` not recognised:** reinstall Python and tick "Add Python to PATH", or use `py` instead of `python`.
 - **Port already in use:** the app tries the next free port automatically and prints the address.
 - **Request failed or timed out:** check your internet connection and press **Start scraping** again.
 - **No data in the dashboard:** run a scrape once, results are saved to `output/` and loaded on the next start.
